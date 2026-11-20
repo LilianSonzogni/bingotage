@@ -1,0 +1,39 @@
+{
+  "name": "bingotage",
+  "version": "1.0.0",
+  "description": "Bingo grids from a list of words, played live in the browser",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "start": "node src/server/start.ts",
+    "build": "vite build --configLoader native",
+    "check:format": "prettier --check src tests",
+    "format:write": "prettier --write src tests",
+    "check:lint": "eslint src tests",
+    "check:types": "tsc -p tsconfig.json && tsc -p tsconfig.client.json && node check-imports.js",
+    "test": "vitest run --configLoader native --coverage",
+    "test:e2e": "npm run build && playwright test"
+  },
+  "dependencies": {
+    "ws": "8.22.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.64.1",
+    "@types/node": "26.6.5",
+    "@types/ws": "8.18.2",
+    "@vitest/coverage-v8": "5.0.5",
+    "eslint": "10.13.0",
+    "globals": "17.13.0",
+    "happy-dom": "21.0.4",
+    "prettier": "3.9.10",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.0",
+    "vite": "8.3.5",
+    "vitest": "5.0.5"
+  }
+}

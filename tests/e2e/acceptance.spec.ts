@@ -1,5 +1,11 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { createGame, registerCreator, WORDS } from "./helpers.ts";
+import {
+  createGame,
+  openCreation,
+  registerCreator,
+  takeGrid,
+  WORDS,
+} from "./helpers.ts";
 
 // The acceptance criteria of the specification that the browser shows, one test each (the
 // journeys of creator.spec.ts, play.spec.ts and account.spec.ts cover the others).
@@ -43,6 +49,7 @@ test("R4, R37: the limits are said and block the creation", async ({
   page,
 }, info) => {
   await registerCreator(page, name("lim", info.project.name));
+  await openCreation(page);
   const words = page.getByLabel("Les mots, un par ligne");
   await page.getByLabel("Nom de la partie").fill("Limites");
   const cases: [string, string, string, string][] = [
@@ -103,9 +110,11 @@ test("R12: words and pseudonyms show as typed, never as HTML", async ({
   ]);
   const url = (await page.locator("#share-link").textContent()) ?? "";
   const zoe = await join(browser, url, "Zoé");
-  await zoe.locator(".grids > li").first().locator("summary").click();
-  await expect(zoe.locator(".grids > li").first()).toContainText("<b>gras</b>");
-  await expect(zoe.locator(".grids img, .grids b")).toHaveCount(0);
+  await zoe.getByRole("button", { name: /^Grille 1 —/ }).click();
+  await expect(zoe.locator("#selected-grid")).toContainText("<b>gras</b>");
+  await expect(zoe.locator("#selected-grid img, #selected-grid b")).toHaveCount(
+    0,
+  );
   await zoe.context().close();
 });
 
@@ -114,6 +123,7 @@ test("R17: one grid per player, as many players as grids", async ({
   browser,
 }, info) => {
   await registerCreator(page, name("max", info.project.name));
+  await openCreation(page);
   await page.getByLabel("Nom de la partie").fill("Une seule grille");
   await page.getByLabel("Taille de la grille (cases de côté)").fill("3");
   await page.getByLabel("Nombre de grilles").fill("1");
@@ -124,9 +134,14 @@ test("R17: one grid per player, as many players as grids", async ({
   const zoe = await join(browser, url, "Zoé");
   const max = await join(browser, url, "Max");
   await step(page, "Ouvrir la réservation des grilles");
-  await zoe.getByRole("button", { name: "Prendre la grille 1" }).click();
+  await takeGrid(zoe, 1);
   await expect(zoe.locator("#my-grid")).toBeVisible();
-  await expect(max.locator(".grids > li")).toContainText("réservée par Zoé");
+  await max
+    .getByRole("button", { name: "Grille 1 — réservée par Zoé" })
+    .click();
+  await expect(max.locator("#selected-grid-title")).toHaveText(
+    "Grille 1 — réservée par Zoé",
+  );
   await expect(
     max.getByRole("button", { name: /Prendre la grille/ }),
   ).toHaveCount(0);
@@ -147,10 +162,11 @@ test("R21, R26, R29: an identifier and a password only, in the format of the ser
   await expect(page.getByText(/(^|\s)âge(\s|$)|naissance|parent/i)).toHaveCount(
     0,
   );
+  await page.getByRole("button", { name: "Créer un compte" }).click();
   await page.locator("#register-identifier").fill("user@name");
   await page.locator("#register-password").fill("a long password");
   await page.getByRole("button", { name: "Créer le compte" }).click();
-  await expect(page.getByText(/Connecté/)).toHaveCount(0);
+  await expect(page.locator("#profile")).toHaveCount(0);
   // The browser itself refuses the field: its pattern is the one of the server.
   await expect(page.locator("#register-identifier:invalid")).toHaveCount(1);
 });
@@ -159,6 +175,7 @@ test("R27: one word per line, the empty lines ignored", async ({
   page,
 }, info) => {
   await registerCreator(page, name("lin", info.project.name));
+  await openCreation(page);
   await page.getByLabel("Taille de la grille (cases de côté)").fill("3");
   await page
     .getByLabel("Les mots, un par ligne")
@@ -204,6 +221,7 @@ test("R32: a lost session asks the creator to log in again", async ({
 }, info) => {
   await registerCreator(page, name("ses", info.project.name));
   await context.clearCookies();
+  await openCreation(page);
   await page.getByLabel("Nom de la partie").fill("Perdue");
   await page
     .getByLabel("Les mots, un par ligne")
@@ -226,7 +244,7 @@ test("R8, R23, R38: a mark reaches the creator within 2 s; a word changed mid-ga
   const url = (await page.locator("#share-link").textContent()) ?? "";
   const zoe = await join(browser, url, "Zoé");
   await step(page, "Ouvrir la réservation des grilles");
-  await zoe.getByRole("button", { name: "Prendre la grille 1" }).click();
+  await takeGrid(zoe, 1);
   await step(page, "Commencer à cocher");
   const cell = zoe.locator('#my-grid button[data-index="0"]');
   const before = (await cell.textContent()) ?? "";

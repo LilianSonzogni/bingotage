@@ -5,10 +5,37 @@ export const WORDS = Array.from({ length: 8 }, (_, i) => `mot ${i + 1}`);
 
 export async function registerCreator(page: Page, who: string): Promise<void> {
   await page.goto("/");
+  await page.getByRole("button", { name: "Créer un compte" }).click();
   await page.locator("#register-identifier").fill(who);
   await page.locator("#register-password").fill("a long password");
   await page.getByRole("button", { name: "Créer le compte" }).click();
-  await expect(page.getByText(`Connecté : ${who}`)).toBeVisible();
+  await expect(profile(page, who)).toBeVisible();
+}
+
+/** The profile button of the creator `who`, in the header. */
+export function profile(page: Page, who: string) {
+  return page.getByRole("button", { name: `Profil : ${who}` });
+}
+
+/** Open the menu of the profile, for the logout or the deletion of the account. */
+export async function openProfile(page: Page): Promise<void> {
+  await page.locator("#profile").click();
+  await expect(page.locator("#profile-menu")).toBeVisible();
+}
+
+/** Open the dialog of a new game, from the home (nothing to do when it is open). */
+export async function openCreation(page: Page): Promise<void> {
+  if (await page.locator("#create-dialog").isVisible()) return;
+  await page.getByRole("button", { name: "Nouvelle partie" }).click();
+  await expect(page.locator("#create-dialog")).toBeVisible();
+}
+
+/** Choose the grid `n` by its number, then take it. */
+export async function takeGrid(page: Page, n: number): Promise<void> {
+  await page
+    .getByRole("button", { name: new RegExp(`^Grille ${n} —`) })
+    .click();
+  await page.getByRole("button", { name: `Prendre la grille ${n}` }).click();
 }
 
 export async function createGame(
@@ -16,6 +43,7 @@ export async function createGame(
   words: readonly string[] = WORDS,
   name = "Réunion du lundi",
 ): Promise<void> {
+  await openCreation(page);
   await page.getByLabel("Nom de la partie").fill(name);
   await page.getByLabel("Taille de la grille (cases de côté)").fill("3");
   await page.getByLabel("Nombre de grilles").fill("2");

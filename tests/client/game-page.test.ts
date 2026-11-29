@@ -116,9 +116,15 @@ describe("the pages of a creator", () => {
       { api, location: { pathname: "/", origin: ORIGIN }, navigate },
       vi.fn(),
     );
-    expect(textOf(root, "#games li")).toBe(
-      "Réunion du lundi — Grilles de 3×3 : 2 grilles, 9 mots — Étape 3 : les joueurs cochent leurs cases — 1 sur 2 réservées",
+    const card = [...root.querySelectorAll("#games li.card > *")].map(
+      (part) => part.textContent,
     );
+    expect(card).toEqual([
+      "Réunion du lundi",
+      "Grilles de 3×3 : 2 grilles, 9 mots",
+      "Étape 3 : les joueurs cochent leurs cases",
+      "1 sur 2 réservées",
+    ]);
     expect(textOf(root, "#games a")).toBe("Réunion du lundi");
     expect(find(root, "#games a").getAttribute("href")).toBe("/games/g1");
     type(root, "#create-name", "Nouvelle");

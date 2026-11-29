@@ -38,6 +38,7 @@ export async function playerApp(
   const back = h("p", {});
   let game: PlayerGame;
   let live: LiveConnection | undefined;
+  let selected: string | undefined;
 
   const draw = (): void => {
     title.textContent = game.name;
@@ -49,6 +50,11 @@ export async function playerApp(
     );
     gridsScreen(grids, {
       game,
+      ...(selected === undefined ? {} : { selected }),
+      onSelect: (gridId) => {
+        selected = gridId;
+        draw();
+      },
       send: (message) => {
         error.textContent = "";
         live?.send(message);

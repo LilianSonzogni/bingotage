@@ -67,21 +67,30 @@ export async function gamePage(
   deps.extra?.(more, game, reload);
   root.replaceChildren(
     h("p", {}, h("a", { href: "/" }, t("game.back"))),
-    h("h2", { id: "game-title" }, game.name),
     h(
-      "p",
-      { id: "game-shape" },
-      `${t("game.title", { size })} — `,
-      t("game.settings", {
-        grids: gridCount,
-        free: hasFreeCenter ? t("common.yes") : t("common.no"),
-      }),
+      "div",
+      { class: "game-layout" },
+      // On the left (3/5), the game and what the creator changes; on the right, the follow-up.
+      h(
+        "div",
+        { class: "game-main" },
+        h("h2", { id: "game-title" }, game.name),
+        h(
+          "p",
+          { id: "game-shape" },
+          `${t("game.title", { size })} — `,
+          t("game.settings", {
+            grids: gridCount,
+            free: hasFreeCenter ? t("common.yes") : t("common.no"),
+          }),
+        ),
+        steps,
+        shareBox(new URL(game.joinUrl, deps.origin).href),
+        words,
+        naming,
+        removal,
+      ),
+      h("aside", { class: "game-panel" }, more),
     ),
-    naming,
-    shareBox(new URL(game.joinUrl, deps.origin).href),
-    steps,
-    more,
-    words,
-    removal,
   );
 }

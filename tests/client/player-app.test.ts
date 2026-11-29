@@ -107,7 +107,11 @@ describe("the page of the link of a game", () => {
       api: api(playerGame()),
       connect: live.connect,
     });
-    find<HTMLButtonElement>(root, ".reserve").click();
+    find<HTMLButtonElement>(
+      root,
+      '.grid-numbers button[data-grid="a"]',
+    ).click();
+    find<HTMLButtonElement>(root, "#selected-grid .reserve").click();
     expect(live.sent).toEqual([{ type: "reserve", gridId: "a" }]);
     live.server.send({
       type: "reserved",

@@ -59,7 +59,7 @@ describe("the pages of the creator", () => {
   it("log out from the account bar, back to the login screen", async () => {
     const { root, bar, auth, ready } = started(ANA);
     await ready;
-    find<HTMLButtonElement>(bar, "button").click();
+    find<HTMLButtonElement>(bar, "#logout").click();
     await settle();
     expect(auth.logout).toHaveBeenCalledOnce();
     expect(textOf(root, "#login-title")).toBe("Se connecter");

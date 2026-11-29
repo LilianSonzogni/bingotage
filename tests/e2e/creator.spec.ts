@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createGame, registerCreator, WORDS } from "./helpers.ts";
+import { createGame, registerCreator, WORDS, openCreation } from "./helpers.ts";
 
 // The journey of a creator (R52): log in, create a game, change a word, validate the steps.
 
@@ -9,6 +9,7 @@ test("a creator creates a game, changes a word and validates its steps (R2, R5, 
   await registerCreator(page, `crea-${info.project.name}`.slice(0, 20));
   await expect(page.getByText("Aucune partie pour l'instant")).toBeVisible();
 
+  await openCreation(page);
   await page.getByLabel("Nom de la partie").fill("Trop courte");
   await page
     .getByLabel("Les mots, un par ligne")

@@ -4,12 +4,23 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Bingotage</title>
+    <script>
+      // The theme kept by the button (theme.ts), set before the page draws.
+      try {
+        const theme = localStorage.getItem("bingotage-theme");
+        if (theme === "light" || theme === "dark")
+          document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
     <header>
       <div id="brand"></div>
-      <nav id="account" aria-live="polite"></nav>
+      <div class="header-tools">
+        <div id="theme"></div>
+        <nav id="account" aria-live="polite"></nav>
+      </div>
     </header>
     <main id="app"></main>
     <script type="module" src="./main.ts"></script>

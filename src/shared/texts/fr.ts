@@ -7,11 +7,19 @@ export const fr = {
   "app.tagline": "Transformez votre temps perdu en partie gagnée",
   "app.tagline2": "L'art de survivre aux discours interminables",
   "app.loading": "Chargement…",
+  "theme.toDark": "Thème sombre",
+  "theme.toLight": "Thème clair",
 
   "auth.login.title": "Se connecter",
   "auth.login.submit": "Se connecter",
   "auth.register.title": "Créer un compte",
   "auth.register.submit": "Créer le compte",
+  "auth.toRegister": "Créer un compte",
+  "auth.toLogin": "Me connecter",
+  "auth.noAccount": "Pas encore de compte ?",
+  "auth.haveAccount": "Déjà un compte ?",
+  "auth.pitch":
+    "Des grilles de bingo pour vos réunions, conférences et cours, jouées en direct.",
   "auth.identifier": "Identifiant",
   "auth.password": "Mot de passe",
   "auth.identifier.hint":
@@ -22,6 +30,7 @@ export const fr = {
   "auth.sessionLost": "Votre session a pris fin : reconnectez-vous.",
   "auth.loggedAs": "Connecté : {identifier}",
   "auth.logout": "Se déconnecter",
+  "profile.open": "Profil : {identifier}",
   "account.delete": "Supprimer mon compte",
   "account.delete.hint":
     "Votre compte et toutes vos parties sont supprimés tout de suite, sans retour possible.",
@@ -32,7 +41,10 @@ export const fr = {
   "common.no": "non",
 
   "home.title": "Vos parties",
-  "home.empty": "Aucune partie pour l'instant : créez la première ci-dessous.",
+  "home.empty":
+    "Aucune partie pour l'instant : créez la première avec « Nouvelle partie ».",
+  "home.new": "Nouvelle partie",
+  "create.close": "Fermer",
   "home.game": "Grilles de {size}×{size} : {grids} grilles, {words} mots",
   "home.reserved": "{count} sur {grids} réservées",
 
@@ -122,6 +134,10 @@ export const fr = {
   "grids.reservedBy": "réservée par {pseudo}",
   "grids.mine": "Votre grille",
   "grids.reserve": "Prendre la grille {n}",
+  "grids.close": "Fermer",
+  "grids.legend.free": "libre",
+  "grids.legend.taken": "prise",
+  "grids.legend.mine": "la vôtre",
   "grids.freeCell": "★",
   "grids.freeCell.label": "Case libre, toujours cochée",
   "grids.hint.VIEWING":

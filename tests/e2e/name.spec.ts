@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createGame, registerCreator, WORDS } from "./helpers.ts";
+import { createGame, registerCreator, WORDS, openCreation } from "./helpers.ts";
 
 // The name of a game: required at its creation, shown as typed to its creator and its players,
 // changed by its creator.
@@ -8,6 +8,7 @@ test("a game is named at its creation, the name required", async ({
   page,
 }, info) => {
   await registerCreator(page, `nom-${info.project.name}`.slice(0, 20));
+  await openCreation(page);
   await page.getByLabel("Taille de la grille (cases de côté)").fill("3");
   await page.getByLabel("Les mots, un par ligne").fill(WORDS.join("\n"));
   await page.getByRole("button", { name: "Créer la partie" }).click();
@@ -18,6 +19,7 @@ test("a game is named at its creation, the name required", async ({
     "maxlength",
     "60",
   );
+  await page.getByRole("button", { name: "Fermer" }).click();
   await createGame(page, WORDS, "<b>Réunion</b> & café");
   await expect(page.locator("#game-title b")).toHaveCount(0);
   await page.getByRole("link", { name: "← Vos parties" }).click();

@@ -3,8 +3,8 @@
 import type { User } from "../shared/auth.ts";
 import { t } from "../shared/i18n.ts";
 import type { AuthUI } from "./auth-ui.ts";
-import { alertBox, busy, field, h } from "./dom.ts";
-import { messageOf } from "./errors.ts";
+import { credentialsForm, onSubmit } from "./credentials-form.ts";
+import { h } from "./dom.ts";
 
 export interface AuthScreenDeps {
   readonly auth: AuthUI;
@@ -14,77 +14,32 @@ export interface AuthScreenDeps {
   readonly notice?: string;
 }
 
-interface CredentialsForm {
-  readonly form: HTMLFormElement;
-  readonly identifier: HTMLInputElement;
-  readonly password: HTMLInputElement;
-  readonly submit: HTMLButtonElement;
-  readonly error: HTMLElement;
-}
+type Mode = "login" | "register";
 
-function credentialsForm(
-  prefix: string,
-  submitLabel: string,
-  hints: boolean,
-): CredentialsForm {
-  const identifier = h("input", {
-    id: `${prefix}-identifier`,
-    name: "identifier",
-    autocomplete: "username",
-    autocapitalize: "none",
-    spellcheck: "false",
-    required: true,
-    ...(hints
-      ? { minlength: 3, maxlength: 20, pattern: "[A-Za-z0-9_\\-]+" }
-      : {}),
-  });
-  const password = h("input", {
-    id: `${prefix}-password`,
-    name: "password",
-    type: "password",
-    autocomplete: hints ? "new-password" : "current-password",
-    required: true,
-    ...(hints ? { minlength: 8 } : {}),
-  });
-  const submit = h("button", { type: "submit" }, submitLabel);
-  const error = alertBox();
-  const form = h(
-    "form",
-    { id: `${prefix}-form`, novalidate: !hints },
-    field(
-      identifier,
-      t("auth.identifier"),
-      hints ? t("auth.identifier.hint") : undefined,
-    ),
-    field(
-      password,
-      t("auth.password"),
-      hints ? t("auth.password.hint") : undefined,
-    ),
-    error,
-    submit,
+/** A side of the screen: its title, its form, and the button to the other side. */
+function panel(
+  mode: Mode,
+  form: HTMLFormElement,
+  other: HTMLButtonElement,
+  lead: string,
+  note?: string,
+): HTMLElement {
+  return h(
+    "section",
+    {
+      id: `${mode}-panel`,
+      class: "auth-panel",
+      "aria-labelledby": `${mode}-title`,
+    },
+    h("h2", { id: `${mode}-title` }, t(`auth.${mode}.title`)),
+    note === undefined ? null : h("p", {}, note),
+    form,
+    h("p", { class: "auth-switch" }, lead, " ", other),
   );
-  return { form, identifier, password, submit, error };
 }
 
-function onSubmit(
-  target: CredentialsForm,
-  work: (identifier: string, password: string) => Promise<void>,
-): void {
-  target.form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    target.error.textContent = "";
-    void busy(
-      target.submit,
-      () => work(target.identifier.value, target.password.value),
-      (error) => {
-        target.error.textContent = messageOf(error);
-      },
-    );
-  });
-}
-
-/** Fill `root` with the login form and the form of a new account. */
+/** Fill `root` with the login form and the form of a new account, one of them at a time: the
+ * coloured side of the screen covers the other, and slides when the creator switches. */
 export function authScreen(root: HTMLElement, deps: AuthScreenDeps): void {
   const login = credentialsForm("login", t("auth.login.submit"), false);
   const register = credentialsForm("register", t("auth.register.submit"), true);
@@ -95,22 +50,54 @@ export function authScreen(root: HTMLElement, deps: AuthScreenDeps): void {
     await deps.auth.register(identifier, password);
     deps.onLoggedIn(await deps.auth.login(identifier, password));
   });
+  const toRegister = h(
+    "button",
+    { type: "button", class: "link" },
+    t("auth.toRegister"),
+  );
+  const toLogin = h(
+    "button",
+    { type: "button", class: "link" },
+    t("auth.toLogin"),
+  );
+  const panels: Record<Mode, HTMLElement> = {
+    login: panel("login", login.form, toRegister, t("auth.noAccount")),
+    register: panel(
+      "register",
+      register.form,
+      toLogin,
+      t("auth.haveAccount"),
+      t("auth.noRecovery"),
+    ),
+  };
+  const shell = h(
+    "div",
+    { class: "auth" },
+    h(
+      "div",
+      { class: "auth-brand", "aria-hidden": "true" },
+      h("p", { class: "auth-name" }, t("app.name")),
+      h("p", { class: "auth-pitch" }, t("auth.pitch")),
+    ),
+    h("div", { class: "auth-track" }, panels.login, panels.register),
+  );
+  const show = (mode: Mode, focus: boolean): void => {
+    shell.dataset.mode = mode;
+    for (const [name, side] of Object.entries(panels)) {
+      const active = name === mode;
+      side.inert = !active;
+      if (active) side.removeAttribute("aria-hidden");
+      else side.setAttribute("aria-hidden", "true");
+    }
+    if (focus) (mode === "login" ? login : register).identifier.focus();
+  };
+  toRegister.addEventListener("click", () => show("register", true));
+  toLogin.addEventListener("click", () => show("login", true));
+  show("login", false);
   root.replaceChildren(
     deps.notice === undefined
       ? ""
       : h("p", { class: "notice", role: "status" }, deps.notice),
-    h(
-      "section",
-      { "aria-labelledby": "login-title" },
-      h("h2", { id: "login-title" }, t("auth.login.title")),
-      login.form,
-    ),
-    h(
-      "section",
-      { "aria-labelledby": "register-title" },
-      h("h2", { id: "register-title" }, t("auth.register.title")),
-      h("p", {}, t("auth.noRecovery")),
-      register.form,
-    ),
+    shell,
   );
 }

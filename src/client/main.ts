@@ -11,6 +11,7 @@ import { createGamesApi } from "./games-api.ts";
 import { connectLive } from "./live-client.ts";
 import { createPlayApi } from "./play-api.ts";
 import { linkedGame, playerApp } from "./player-app.ts";
+import { themeToggle } from "./theme.ts";
 
 function element(id: string): HTMLElement {
   const found = document.getElementById(id);
@@ -24,6 +25,12 @@ element("brand").replaceChildren(
   h("p", { class: "tagline" }, t("app.tagline")),
   h("p", { class: "tagline2" }, t("app.tagline2")),
 );
+
+themeToggle(element("theme"), {
+  root: document.documentElement,
+  storage: () => window.localStorage,
+  prefersDark: () => window.matchMedia("(prefers-color-scheme: dark)").matches,
+});
 
 const connect = (
   gameId: string,

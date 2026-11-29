@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createGame, registerCreator } from "./helpers.ts";
+import { createGame, openProfile, registerCreator } from "./helpers.ts";
 
 // What a creator deletes (R22, R35), and the delay after failed logins (R25, R36).
 
@@ -19,6 +19,7 @@ test("a creator deletes a game, then their account with its games", async ({
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator("#games li")).toHaveCount(1);
 
+  await openProfile(page);
   await page.getByText("Supprimer mon compte").click();
   await page
     .getByLabel("Votre mot de passe, pour confirmer")
@@ -59,6 +60,7 @@ test("logins of an account wait after repeated failures, said in French", async 
 }, info) => {
   const who = `thr-${info.project.name}`.slice(0, 20);
   await registerCreator(page, who);
+  await openProfile(page);
   await page.getByRole("button", { name: "Se déconnecter" }).click();
   for (let i = 0; i < 4; i++) {
     await page.locator("#login-identifier").fill(who);

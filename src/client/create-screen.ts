@@ -115,5 +115,8 @@ export function createScreen(root: HTMLElement, deps: CreateScreenDeps): void {
     );
   });
   update();
-  root.replaceChildren(h("h2", {}, t("create.title")), form);
+  root.replaceChildren(
+    h("h2", { id: "create-title" }, t("create.title")),
+    form,
+  );
 }

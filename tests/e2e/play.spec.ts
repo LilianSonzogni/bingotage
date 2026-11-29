@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { createGame, registerCreator } from "./helpers.ts";
+import { createGame, registerCreator, takeGrid } from "./helpers.ts";
 
 // A whole game (R6–R10, R17–R20, R23, R34, R35): a creator, two players on their phone or
 // computer, live over the WebSocket.
@@ -42,7 +42,8 @@ test("players join, reserve, mark; the creator follows and is told of the bingo"
 
   const zoe = await player(browser, url, "Zoé l'Été");
   const max = await player(browser, url, "Max_2");
-  await expect(zoe.locator(".grids > li")).toHaveCount(2);
+  await expect(zoe.locator(".grid-numbers ol button")).toHaveCount(2);
+  await zoe.getByRole("button", { name: "Grille 1 — libre" }).click();
   await expect(
     zoe.getByRole("button", { name: /Prendre la grille/ }),
   ).toHaveCount(0);
@@ -55,13 +56,16 @@ test("players join, reserve, mark; the creator follows and is told of the bingo"
   await expect(
     zoe.getByRole("heading", { name: "Votre grille — Grille 1" }),
   ).toBeVisible();
-  await expect(max.locator(".grids > li").first()).toContainText(
-    "réservée par Zoé l'Été",
+  await max
+    .getByRole("button", { name: "Grille 1 — réservée par Zoé l'Été" })
+    .click();
+  await expect(max.locator("#selected-grid-title")).toHaveText(
+    "Grille 1 — réservée par Zoé l'Été",
   );
   await expect(
     max.getByRole("button", { name: "Prendre la grille 1" }),
   ).toHaveCount(0);
-  await max.getByRole("button", { name: "Prendre la grille 2" }).click();
+  await takeGrid(max, 2);
   await expect(page.locator("#tracking")).toContainText("Zoé l'Été");
   await expect(page.locator("#tracking")).toContainText("Max_2");
 
@@ -84,10 +88,8 @@ test("players join, reserve, mark; the creator follows and is told of the bingo"
     "3",
   );
   // The marks of Zoé stay hers: Max sees her grid, never her marks (R7); no alert for him (R9).
-  await max.locator(".grids > li").first().locator("summary").click();
-  await expect(
-    max.locator(".grids > li").first().locator("td.marked"),
-  ).toHaveCount(1);
+  await max.getByRole("button", { name: /^Grille 1 —/ }).click();
+  await expect(max.locator("#selected-grid td.marked")).toHaveCount(1);
   await expect(max.locator("#bingo-alerts")).toHaveCount(0);
 
   await nextStep(page, "Clore la partie", "Partie close");
@@ -142,7 +144,7 @@ test("the creator plays on a grid too and keeps the follow-up (R10, R39)", async
   ]);
   await tab.getByLabel("Votre pseudo").fill("La créatrice");
   await tab.getByRole("button", { name: "Rejoindre" }).click();
-  await tab.getByRole("button", { name: "Prendre la grille 2" }).click();
+  await takeGrid(tab, 2);
   await expect(
     tab.getByRole("heading", { name: "Votre grille — Grille 2" }),
   ).toBeVisible();

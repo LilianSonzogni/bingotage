@@ -4,11 +4,24 @@ import type { PlayerGame } from "../../src/shared/api.ts";
 import { gridsScreen } from "../../src/client/grids-screen.ts";
 import { find, playerGame, rootElement, textOf } from "./fakes.ts";
 
-function shown(game: PlayerGame) {
+function shown(game: PlayerGame, selected?: string) {
   const root = rootElement();
   const send = vi.fn();
-  gridsScreen(root, { game, send });
-  return { root, send };
+  const onSelect = vi.fn();
+  gridsScreen(root, {
+    game,
+    send,
+    onSelect,
+    ...(selected === undefined ? {} : { selected }),
+  });
+  return { root, send, onSelect };
+}
+
+/** The labels of the numbers of the grids, in order. */
+function numbers(root: HTMLElement): (string | null)[] {
+  return [...root.querySelectorAll(".grid-numbers ol button")].map((button) =>
+    button.getAttribute("aria-label"),
+  );
 }
 
 const reserved = (marked: number[] = []): PlayerGame => {
@@ -26,12 +39,20 @@ const reserved = (marked: number[] = []): PlayerGame => {
 };
 
 describe("the grids of a game, for a player", () => {
-  it("lists every grid with its words and whether it is free (R7, R19)", () => {
-    const { root } = shown(playerGame({ status: "VIEWING" }));
-    const items = root.querySelectorAll(".grids > li");
-    expect(items).toHaveLength(2);
-    expect(textOf(items[0] ?? root, "summary")).toBe("Grille 1 — libre");
-    expect(items[0]?.textContent).toContain("mot 0");
+  it("lists the numbers of every grid on top, and shows a grid chosen with its words (R7)", () => {
+    const { root, onSelect } = shown(playerGame({ status: "VIEWING" }));
+    expect(numbers(root)).toEqual(["Grille 1 — libre", "Grille 2 — libre"]);
+    expect(textOf(root, ".grid-numbers ol")).toBe("12");
+    find<HTMLButtonElement>(root, ".grid-numbers ol button").click();
+    expect(onSelect).toHaveBeenCalledWith("a");
+    const chosen = shown(playerGame({ status: "VIEWING" }), "a").root;
+    expect(textOf(chosen, "#selected-grid-title")).toBe("Grille 1 — libre");
+    expect(textOf(chosen, "#selected-grid")).toContain("mot 0");
+    expect(
+      find(chosen, '.grid-numbers button[data-grid="a"]').getAttribute(
+        "aria-pressed",
+      ),
+    ).toBe("true");
     expect(textOf(root, "#grids-hint")).toBe(
       "Regardez les grilles : les réservations ouvrent à l'étape suivante.",
     );
@@ -39,30 +60,39 @@ describe("the grids of a game, for a player", () => {
 
   it("offers no grid before the reservations, nor to a player without a pseudonym (R20)", () => {
     expect(
-      shown(playerGame({ status: "VIEWING" })).root.querySelector(".reserve"),
+      shown(playerGame({ status: "VIEWING" }), "a").root.querySelector(
+        ".reserve",
+      ),
     ).toBeNull();
     expect(
-      shown(playerGame({ me: {} })).root.querySelector(".reserve"),
+      shown(playerGame({ me: {} }), "a").root.querySelector(".reserve"),
     ).toBeNull();
   });
 
   it("reserves the free grid the player chooses (R17)", () => {
-    const { root, send } = shown(playerGame());
-    const buttons = root.querySelectorAll<HTMLButtonElement>(".reserve");
-    expect([...buttons].map((button) => button.textContent)).toEqual([
-      "Prendre la grille 1",
-      "Prendre la grille 2",
-    ]);
-    buttons[1]?.click();
+    const { root, send } = shown(playerGame(), "b");
+    const take = find<HTMLButtonElement>(root, "#selected-grid .reserve");
+    expect(take.textContent).toBe("Prendre la grille 2");
+    take.click();
     expect(send).toHaveBeenCalledWith({ type: "reserve", gridId: "b" });
   });
 
   it("shows the pseudonym on a reserved grid, and offers it no more", () => {
-    const { root } = shown(reserved());
-    expect(textOf(root, ".grids > li:nth-child(2) summary")).toBe(
+    const { root } = shown(reserved(), "b");
+    expect(numbers(root)).toEqual([
+      "Grille 1 — Votre grille",
+      "Grille 2 — réservée par Max",
+    ]);
+    expect(textOf(root, "#selected-grid-title")).toBe(
       "Grille 2 — réservée par Max",
     );
     expect(root.querySelector(".reserve")).toBeNull();
+    expect(
+      find(root, '.grid-numbers button[data-grid="a"]').className,
+    ).toContain("mine");
+    expect(
+      find(root, '.grid-numbers button[data-grid="b"]').className,
+    ).toContain("taken");
   });
 
   it("puts the grid of the player first, its cells to mark once playing (R8)", () => {
@@ -99,7 +129,7 @@ describe("the grids of a game, for a player", () => {
     const game = playerGame({
       words: [{ id: "word0", text: "<img src=x onerror=alert(1)>" }],
     });
-    const { root } = shown(game);
+    const { root } = shown(game, "a");
     expect(root.querySelector("img")).toBeNull();
     expect(root.textContent).toContain("<img src=x onerror=alert(1)>");
   });

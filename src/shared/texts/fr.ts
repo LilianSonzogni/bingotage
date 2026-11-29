@@ -18,6 +18,8 @@ export const fr = {
   "auth.toLogin": "Me connecter",
   "auth.noAccount": "Pas encore de compte ?",
   "auth.haveAccount": "Déjà un compte ?",
+  "auth.registrationClosed":
+    "Les inscriptions sont fermées sur cette instance : demandez un compte à la personne qui l'héberge.",
   "auth.pitch":
     "Des grilles de bingo pour vos réunions, conférences et cours, jouées en direct.",
   "auth.identifier": "Identifiant",
@@ -164,6 +166,8 @@ export const fr = {
   "tracking.play": "Jouer aussi : ouvrir la page des joueurs",
 
   "error.identifierTaken": "Cet identifiant est déjà pris.",
+  "error.registrationClosed":
+    "Les inscriptions sont fermées sur cette instance : demandez un compte à la personne qui l'héberge.",
   "error.invalidCredentials": "Identifiant ou mot de passe incorrect.",
   "error.identifierFormat":
     "L'identifiant a 3 à 20 caractères : lettres sans accent, chiffres, - et _.",

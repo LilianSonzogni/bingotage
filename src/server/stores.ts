@@ -15,6 +15,8 @@ export interface AccountStore {
   byId(id: string): StoredAccount | undefined;
   byIdentifier(identifier: string): StoredAccount | undefined;
   remove(id: string): void;
+  /** How many accounts there are. */
+  count(): number;
 }
 
 export type GameStep = "VIEWING" | "RESERVING" | "PLAYING" | "CLOSED";
@@ -68,6 +70,7 @@ export function memoryAccountStore(): AccountStore {
       return undefined;
     },
     remove: (id) => void accounts.delete(id),
+    count: () => accounts.size,
   };
 }
 

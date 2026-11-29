@@ -7,7 +7,7 @@ import { sqliteAccessLog, type AccessLog } from "./access-log.ts";
 import { accountRoutes } from "./account-routes.ts";
 import { sqliteAccountStore } from "./accounts-store.ts";
 import { authRoutes } from "./auth-routes.ts";
-import { createAuthService } from "./auth.ts";
+import { createAuthService, type Registration } from "./auth.ts";
 import { creatorRoutes } from "./creator-routes.ts";
 import { gameRoutes } from "./game-routes.ts";
 import { createGameService } from "./game.ts";
@@ -32,11 +32,13 @@ export interface App {
 }
 
 /** The settings of an instance (R16): the inactivity before a game closes, the retention of
- * the access log, whether a reverse proxy gives the address of the requests. */
+ * the access log, whether a reverse proxy gives the address of the requests, whether anyone
+ * may create an account. */
 export interface Settings {
   readonly thresholdMs: number;
   readonly logRetentionDays: number;
   readonly trustProxy: boolean;
+  readonly registration: Registration;
 }
 
 /** The server on the SQLite file `database`, readable by its user alone. */
@@ -44,7 +46,10 @@ export function openApp(database: string, settings: Settings): App {
   const db = new DatabaseSync(database);
   if (database !== ":memory:") chmodSync(database, 0o600);
   const accounts = sqliteAccountStore(db);
-  const auth = throttled(createAuthService(accounts), loginThrottle());
+  const auth = throttled(
+    createAuthService(accounts, settings.registration),
+    loginThrottle(),
+  );
   const store = sqliteGameStore(db);
   const games = createGameService(store);
   const links = sqliteLinks(db);

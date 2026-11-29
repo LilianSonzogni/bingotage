@@ -52,6 +52,10 @@ With Docker Compose, on the machine that will host Bingotage:
 The application listens on `127.0.0.1:8080` of the host only, its data in the volume
 `donnees`.
 
+Once it is online, create your account right away: the registration is closed by default
+(`REGISTRATION`), so only the first account can be created. Set `REGISTRATION: "open"` to let
+anyone create one.
+
 **An HTTPS proxy is required** in front of it (Caddy, nginx, Traefik, or a tunnel that
 terminates TLS): the session cookie is `Secure`, so browsers send it over HTTPS only (or to
 `localhost`). The proxy must pass the WebSocket `/ws` (for nginx: `proxy_http_version 1.1` and
@@ -64,6 +68,7 @@ Settings (environment variables, in `docker-compose.yml`):
 | `INACTIVITY_HOURS` | `24` | hours without any action of play after which a game closes |
 | `LOG_RETENTION_DAYS` | `30` | days the access log keeps a request |
 | `TRUST_PROXY` | `1` (compose) | read the address of a visitor from the `X-Forwarded-For` of the proxy |
+| `REGISTRATION` | `closed` | `closed`: only the first account can be created (yours, right after the installation), then the login screen offers no new account and the server refuses it; `open`: anyone can create an account |
 | `PORT`, `HOST`, `DATABASE`, `STATIC_DIR` | `8080`, `0.0.0.0`, `/data/app.sqlite`, `dist` | where it listens, its base, the built interface |
 
 Without Docker (Node 26 or later): `npm ci && npm run build && npm start`. To develop:

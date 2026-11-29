@@ -60,6 +60,7 @@ describe("optionsFromEnv", () => {
       host: "0.0.0.0",
       staticDir: "dist",
       database: "app.sqlite",
+      registration: "closed",
     });
     expect(optionsFromEnv({ PORT: "4173", DATABASE: ":memory:" }).port).toBe(
       4173,

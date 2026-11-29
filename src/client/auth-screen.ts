@@ -12,15 +12,17 @@ export interface AuthScreenDeps {
   readonly onLoggedIn: (user: User) => void;
   /** Why the creator is asked to log in again, when the session was lost (R32). */
   readonly notice?: string;
+  /** Whether a new account may be created (REGISTRATION): true unless given. */
+  readonly registration?: boolean;
 }
 
 type Mode = "login" | "register";
 
-/** A side of the screen: its title, its form, and the button to the other side. */
+/** A side of the screen: its title, its form, and the button to the other side, if any. */
 function panel(
   mode: Mode,
   form: HTMLFormElement,
-  other: HTMLButtonElement,
+  other: HTMLButtonElement | null,
   lead: string,
   note?: string,
 ): HTMLElement {
@@ -34,18 +36,48 @@ function panel(
     h("h2", { id: `${mode}-title` }, t(`auth.${mode}.title`)),
     note === undefined ? null : h("p", {}, note),
     form,
-    h("p", { class: "auth-switch" }, lead, " ", other),
+    other === null
+      ? h("p", { class: "auth-switch", id: "registration-closed" }, lead)
+      : h("p", { class: "auth-switch" }, lead, " ", other),
   );
 }
 
-/** Fill `root` with the login form and the form of a new account, one of them at a time: the
- * coloured side of the screen covers the other, and slides when the creator switches. */
-export function authScreen(root: HTMLElement, deps: AuthScreenDeps): void {
+/** The coloured side: the name of the game and its pitch. */
+function brand(): HTMLElement {
+  return h(
+    "div",
+    { class: "auth-brand", "aria-hidden": "true" },
+    h("p", { class: "auth-name" }, t("app.name")),
+    h("p", { class: "auth-pitch" }, t("auth.pitch")),
+  );
+}
+
+/** Why the creator is asked to log in again, if the session was lost. */
+function notice(deps: AuthScreenDeps): HTMLElement | string {
+  return deps.notice === undefined
+    ? ""
+    : h("p", { class: "notice", role: "status" }, deps.notice);
+}
+
+/** The login form: once logged in, the creator goes on. */
+function loginForm(deps: AuthScreenDeps): ReturnType<typeof credentialsForm> {
   const login = credentialsForm("login", t("auth.login.submit"), false);
-  const register = credentialsForm("register", t("auth.register.submit"), true);
   onSubmit(login, async (identifier, password) => {
     deps.onLoggedIn(await deps.auth.login(identifier, password));
   });
+  return login;
+}
+
+/** Fill `root` with the login form and the form of a new account, one of them at a time: the
+ * coloured side of the screen covers the other, and slides when the creator switches. When the
+ * registration is closed, the login alone, and why there is no new account. */
+export function authScreen(root: HTMLElement, deps: AuthScreenDeps): void {
+  if (deps.registration === false) {
+    closedScreen(root, deps);
+    return;
+  }
+  const login = loginForm(deps);
+  const register = credentialsForm("register", t("auth.register.submit"), true);
   onSubmit(register, async (identifier, password) => {
     await deps.auth.register(identifier, password);
     deps.onLoggedIn(await deps.auth.login(identifier, password));
@@ -73,12 +105,7 @@ export function authScreen(root: HTMLElement, deps: AuthScreenDeps): void {
   const shell = h(
     "div",
     { class: "auth" },
-    h(
-      "div",
-      { class: "auth-brand", "aria-hidden": "true" },
-      h("p", { class: "auth-name" }, t("app.name")),
-      h("p", { class: "auth-pitch" }, t("auth.pitch")),
-    ),
+    brand(),
     h("div", { class: "auth-track" }, panels.login, panels.register),
   );
   const show = (mode: Mode, focus: boolean): void => {
@@ -94,10 +121,21 @@ export function authScreen(root: HTMLElement, deps: AuthScreenDeps): void {
   toRegister.addEventListener("click", () => show("register", true));
   toLogin.addEventListener("click", () => show("login", true));
   show("login", false);
-  root.replaceChildren(
-    deps.notice === undefined
-      ? ""
-      : h("p", { class: "notice", role: "status" }, deps.notice),
-    shell,
+  root.replaceChildren(notice(deps), shell);
+}
+
+/** The login alone: the registration of the instance is closed. */
+function closedScreen(root: HTMLElement, deps: AuthScreenDeps): void {
+  const login = loginForm(deps);
+  const shell = h(
+    "div",
+    { class: "auth", "data-mode": "login" },
+    brand(),
+    h(
+      "div",
+      { class: "auth-track" },
+      panel("login", login.form, null, t("auth.registrationClosed")),
+    ),
   );
+  root.replaceChildren(notice(deps), shell);
 }

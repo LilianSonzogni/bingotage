@@ -9,10 +9,12 @@ services:
       - "127.0.0.1:8080:8080"
     environment:
       # The settings of the instance (README): the inactivity before a game closes, the
-      # retention of the access log, and the reverse proxy that gives the address of a visitor.
+      # retention of the access log, the reverse proxy that gives the address of a visitor,
+      # and who may create an account (closed: the first account only; open: anyone).
       INACTIVITY_HOURS: "24"
       LOG_RETENTION_DAYS: "30"
       TRUST_PROXY: "1"
+      REGISTRATION: "closed"
     volumes:
       - donnees:/data
     read_only: true

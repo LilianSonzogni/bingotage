@@ -25,13 +25,20 @@ export async function creatorApp(
   root: HTMLElement,
   deps: CreatorAppDeps,
 ): Promise<void> {
+  // Whether a new account may be created is asked first; unknown, the screen offers it and
+  // the server still refuses it when the registration is closed.
   const showLogin = (notice?: string): void => {
     deps.bar.replaceChildren();
-    authScreen(root, {
-      auth: deps.auth,
-      onLoggedIn: showHome,
-      ...(notice === undefined ? {} : { notice }),
-    });
+    const show = (registration: boolean): void =>
+      authScreen(root, {
+        auth: deps.auth,
+        onLoggedIn: showHome,
+        registration,
+        ...(notice === undefined ? {} : { notice }),
+      });
+    const asked = deps.auth.registrationOpen?.();
+    if (asked === undefined) show(true);
+    else asked.then(show, () => show(true));
   };
   function showHome(user: User): void {
     accountBar(deps.bar, {

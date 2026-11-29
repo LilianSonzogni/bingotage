@@ -5,6 +5,7 @@ import { createServer } from "node:http";
 import { resolve } from "node:path";
 
 import { openApp } from "./app.ts";
+import type { Registration } from "./auth.ts";
 import type { Route } from "./http.ts";
 import { serve } from "./static.ts";
 
@@ -22,6 +23,9 @@ export interface ServerOptions {
   readonly logRetentionDays?: number;
   /** Behind a reverse proxy: the address of a request is the first of X-Forwarded-For. */
   readonly trustProxy?: boolean;
+  /** Whether anyone may create an account: open unless given here; the environment of an
+   * instance closes it unless REGISTRATION=open (optionsFromEnv). */
+  readonly registration?: Registration;
 }
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -43,8 +47,17 @@ function positive(value: string | undefined, name: string): number | undefined {
   return number;
 }
 
+/** REGISTRATION: closed unless set to open; any other value is refused at the start. */
+function registrationOf(value: string | undefined): Registration {
+  if (value === undefined || value === "" || value === "closed")
+    return "closed";
+  if (value === "open") return "open";
+  throw new Error("REGISTRATION is open or closed");
+}
+
 /** The settings from the environment: PORT, HOST, DATABASE, STATIC_DIR, and the settings of
- * the instance INACTIVITY_HOURS (24), LOG_RETENTION_DAYS (30), TRUST_PROXY (1 behind a proxy). */
+ * the instance INACTIVITY_HOURS (24), LOG_RETENTION_DAYS (30), TRUST_PROXY (1 behind a proxy),
+ * REGISTRATION (closed: only the first account may be created; open: anyone may). */
 export function optionsFromEnv(
   env: NodeJS.ProcessEnv = process.env,
 ): ServerOptions {
@@ -58,6 +71,7 @@ export function optionsFromEnv(
     ...(hours === undefined ? {} : { inactivityThresholdMs: hours * HOUR_MS }),
     ...(days === undefined ? {} : { logRetentionDays: days }),
     ...(env.TRUST_PROXY === "1" ? { trustProxy: true } : {}),
+    registration: registrationOf(env.REGISTRATION),
   };
 }
 
@@ -68,6 +82,7 @@ export function startServer(options: ServerOptions): Promise<RunningServer> {
     thresholdMs: options.inactivityThresholdMs ?? 24 * HOUR_MS,
     logRetentionDays: options.logRetentionDays ?? 30,
     trustProxy: options.trustProxy ?? false,
+    registration: options.registration ?? "open",
   });
   // Each route in turn; the request none of them answers asks for a file of the interface.
   const answer: Route = async (request, response) => {

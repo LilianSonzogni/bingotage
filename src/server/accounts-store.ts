@@ -59,5 +59,12 @@ export function sqliteAccountStore(_db: DatabaseSync): AccountStore {
     stmt.run(id);
   };
 
-  return { save, byId, byIdentifier, remove };
+  const count = (): number => {
+    const row = db.prepare("SELECT COUNT(*) AS n FROM accounts").get() as {
+      n: number;
+    };
+    return Number(row.n);
+  };
+
+  return { save, byId, byIdentifier, remove, count };
 }

@@ -13,6 +13,8 @@ export interface AuthUI {
   logout(): Promise<void>;
   /** Delete the account and all its games at once, its password given again (R22). */
   deleteAccount(password: string): Promise<void>;
+  /** Whether a new account may be created on the instance (REGISTRATION). */
+  registrationOpen?(): Promise<boolean>;
 }
 
 function userOf(data: unknown): User {
@@ -51,6 +53,10 @@ export function createAuthUI(): AuthUI {
     },
     deleteAccount: async (password) => {
       await requestJson("DELETE", "/api/user/current", { password });
+    },
+    registrationOpen: async () => {
+      const data = await requestJson("GET", "/api/auth/registration");
+      return (data as { open?: unknown } | null)?.open !== false;
     },
   };
 }

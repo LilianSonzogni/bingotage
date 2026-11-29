@@ -1,5 +1,5 @@
 import type { User } from "../shared/auth.ts";
-import type { AuthService } from "./auth.ts";
+import { REGISTRATION_CLOSED, type AuthService } from "./auth.ts";
 import {
   clearedSessionCookie,
   fields,
@@ -29,8 +29,15 @@ function credentials(body: unknown): Credentials | undefined {
 
 const NO_CREDENTIALS = { error: "An identifier and a password are needed" };
 
+/** The status of each refusal of a registration; others are 400. */
+const REGISTER_STATUS: Readonly<Record<string, number>> = {
+  "Identifier already taken": 409,
+  [REGISTRATION_CLOSED]: 403,
+};
+
 /** The authentication of the creator that the client of L1 calls (R1, R32, R51): register,
- * login with its HttpOnly session cookie, the current creator, logout. Other requests: false. */
+ * login with its HttpOnly session cookie, the current creator, logout, and whether a new
+ * account may be created (REGISTRATION). Other requests: false. */
 export function authRoutes(auth: AuthService): Route {
   return async (req, res) => {
     const path = pathOf(req);
@@ -44,10 +51,12 @@ export function authRoutes(auth: AuthService): Route {
         send(res, 201, await auth.register(given.identifier, given.password));
       } catch (error) {
         const message = messageOf(error);
-        send(res, message === "Identifier already taken" ? 409 : 400, {
-          error: message,
-        });
+        send(res, REGISTER_STATUS[message] ?? 400, { error: message });
       }
+      return true;
+    }
+    if (req.method === "GET" && path === "/api/auth/registration") {
+      send(res, 200, { open: auth.registrationOpen?.() ?? true });
       return true;
     }
     if (req.method === "POST" && path === "/api/auth/login") {

@@ -27,7 +27,9 @@ DATABASE=./local.sqlite npm start
 ```
 
 Ouvrez ensuite <http://localhost:8080>. Le cookie de session est `Secure` : les navigateurs ne
-l'envoient qu'en HTTPS ou à `localhost`, utilisez donc bien `localhost`. Les fichiers
+l'envoient qu'en HTTPS ou à `localhost`, utilisez donc bien `localhost`. Les inscriptions sont
+fermées par défaut, seul le premier compte peut être créé : pour essayer avec plusieurs comptes,
+ajoutez `REGISTRATION=open` à la commande. Les fichiers
 `*.sqlite` sont ignorés par Git. Les autres réglages (`PORT`, `HOST`, `INACTIVITY_HOURS`, …)
 sont décrits dans le [README](README.md#installation-and-deployment).
 

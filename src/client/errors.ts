@@ -12,6 +12,10 @@ interface Known {
 
 const KNOWN: readonly Known[] = [
   { pattern: /^Identifier already taken$/, key: "error.identifierTaken" },
+  {
+    pattern: /^Registration is closed on this instance$/,
+    key: "error.registrationClosed",
+  },
   { pattern: /^Invalid credentials$/, key: "error.invalidCredentials" },
   {
     pattern: /^Invalid identifier (length|format)$/,

@@ -1,0 +1,34 @@
+name: Idée
+description: Proposer une nouvelle fonctionnalité ou une amélioration.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: Merci de partager votre idée ! Décrivez le besoin avant la solution.
+  - type: textarea
+    id: besoin
+    attributes:
+      label: Le besoin
+      description: Quel problème cette idée résout-elle, pour qui (créateur, joueurs, hébergeur) ?
+    validations:
+      required: true
+  - type: textarea
+    id: proposition
+    attributes:
+      label: La proposition
+      description: Comment cela pourrait fonctionner.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives envisagées
+  - type: checkboxes
+    id: verifications
+    attributes:
+      label: Vérifications
+      options:
+        - label: J'ai cherché parmi les issues existantes et cette idée n'y est pas.
+          required: true
+        - label: Je respecte le [code de conduite](https://github.com/LilianSonzogni/bingotage/blob/main/CODE_OF_CONDUCT.md).
+          required: true

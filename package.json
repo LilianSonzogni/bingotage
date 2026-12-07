@@ -19,7 +19,7 @@
     "test:e2e": "npm run build && playwright test"
   },
   "dependencies": {
-    "ws": "8.22.0"
+    "ws": "8.23.0"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

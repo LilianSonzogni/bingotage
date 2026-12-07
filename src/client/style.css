@@ -515,6 +515,36 @@ dialog form {
   float: right;
 }
 
+/* Copy the link, share it, show its QR code: side by side, apart, on two lines if need be. */
+#share .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* The QR code of the link, as large as the screen allows: to project it, or hold out a phone. */
+#qr-dialog {
+  width: min(48rem, calc(100% - 2rem));
+  text-align: center;
+}
+
+#qr-dialog h2 {
+  margin-top: 0;
+}
+
+.qr-code {
+  display: block;
+  width: min(100%, calc(100dvh - 14rem));
+  min-width: 12rem;
+  height: auto;
+  margin: 1rem auto;
+}
+
+.qr-link {
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));

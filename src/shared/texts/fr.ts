@@ -95,6 +95,10 @@ export const fr = {
   "game.share.copy": "Copier le lien",
   "game.share.copied": "Lien copié.",
   "game.share.send": "Partager",
+  "game.share.qr": "Afficher le QR code",
+  "game.share.qrTitle": "Scannez pour rejoindre la partie",
+  "game.share.qrImage": "QR code du lien des joueurs",
+  "game.share.qrClose": "Fermer",
 
   "game.delete": "Supprimer la partie",
   "game.delete.hint":

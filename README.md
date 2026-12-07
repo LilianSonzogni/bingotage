@@ -21,6 +21,8 @@ words they hear. The creator follows everything live and announces the winner.
   (one per cell) is computed and checked.
 - **Steps validated by the creator**: the players see the grids, then reserve theirs (one per
   player), then mark their cells; the creator closes the game.
+- **Link of the players**: copied, shared from the phone, or shown as a large QR code, to
+  project it or hold out a phone.
 - **Players without an account**: a pseudonym (accents welcome); everyone sees every grid and
   who took it, the marked cells stay visible to their player and to the creator only.
 - **Live follow-up**: grids taken, cells marked per player, a bingo alert (row, column or

@@ -1,5 +1,6 @@
 // The screen where the creator makes a game: its name, the size of its grids, the free centre,
-// the number of grids and the words, one per line (R2, R3, R4, R27, R37, R52).
+// the number of grids and the words, one per line, typed or imported from a file (R2, R3, R4,
+// R27, R37, R52).
 import type { GameSettings } from "../shared/api.ts";
 import { t } from "../shared/i18n.ts";
 import {
@@ -15,6 +16,7 @@ import { alertBox, busy, field, h } from "./dom.ts";
 import { isSessionLost, messageOf } from "./errors.ts";
 import type { GamesApi } from "./games-api.ts";
 import { nameText, settingsProblem, wordsProblem } from "./validation.ts";
+import { wordFileBox } from "./word-file.ts";
 
 export interface CreateScreenDeps {
   readonly api: Pick<GamesApi, "create">;
@@ -56,6 +58,20 @@ export function createScreen(root: HTMLElement, deps: CreateScreenDeps): void {
   const count = h("p", { id: "create-count", "aria-live": "polite" });
   const error = alertBox();
   const submit = h("button", { type: "submit" }, t("create.submit"));
+  const file = wordFileBox({
+    prefix: "create-words",
+    words: () => parseWords(words.value),
+    name: () => name.value,
+    onImport: (list, fileName) => {
+      words.value = list.join("\n");
+      error.textContent = "";
+      update();
+      return t("wordFile.imported", { count: list.length, file: fileName });
+    },
+    onError: (message) => {
+      error.textContent = message;
+    },
+  });
 
   const settings = (): GameSettings => ({
     size: Number(size.value),
@@ -68,6 +84,7 @@ export function createScreen(root: HTMLElement, deps: CreateScreenDeps): void {
       count: parseWords(words.value).length,
       required: Number.isInteger(chosen.size) ? requiredWords(chosen) : "?",
     });
+    file.refresh();
   };
   const form = h(
     "form",
@@ -87,6 +104,7 @@ export function createScreen(root: HTMLElement, deps: CreateScreenDeps): void {
       t("create.words"),
       t("create.words.hint", { max: MAX_WORDS, length: MAX_WORD_LENGTH }),
     ),
+    file.element,
     count,
     error,
     submit,

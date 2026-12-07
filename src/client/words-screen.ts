@@ -1,5 +1,6 @@
 // The screen where the creator edits the words of a game, at any step but its closing (R5,
-// R38, R46, R52): change a word on every grid, add one, take away one that no grid shows.
+// R38, R46, R52): change a word on every grid, add one, take away one that no grid shows; add
+// those of a file, or save the list to one.
 import type { CreatorGame, WordChange } from "../shared/api.ts";
 import { t } from "../shared/i18n.ts";
 import { MAX_WORD_LENGTH, MAX_WORDS, requiredWords } from "../shared/rules.ts";
@@ -7,6 +8,7 @@ import { alertBox, busy, h } from "./dom.ts";
 import { isSessionLost, messageOf } from "./errors.ts";
 import type { GamesApi } from "./games-api.ts";
 import { wordsProblem } from "./validation.ts";
+import { wordFileBox } from "./word-file.ts";
 
 export interface WordsScreenDeps {
   readonly game: CreatorGame;
@@ -16,7 +18,7 @@ export interface WordsScreenDeps {
   readonly onSessionLost: () => void;
 }
 
-/** A line of the list: a word of the game, or a new one (`text` ""). */
+/** A line of the list: a word of the game, or a new one (`text` ""), typed or imported. */
 interface Line {
   readonly id: string;
   readonly text: string;
@@ -41,21 +43,53 @@ export function wordsScreen(root: HTMLElement, deps: WordsScreenDeps): void {
   );
   const add = h("button", { type: "button", disabled: closed }, t("words.add"));
   let fresh = 0;
+  const newId = (): string => {
+    fresh += 1;
+    return `new-${Date.now().toString(36)}-${fresh}`;
+  };
 
   const kept = (): Line[] =>
     lines.filter((line) => !line.removed && line.input.value !== "");
+  const file = wordFileBox({
+    prefix: "words",
+    words: () => kept().map((line) => line.input.value),
+    name: () => game.name,
+    canImport: !closed,
+    onImport: (words, fileName) => {
+      const present = new Set(kept().map((line) => line.input.value));
+      const added = words.filter((word) => {
+        if (present.has(word)) return false;
+        present.add(word);
+        return true;
+      });
+      for (const word of added) addLine(newId(), "", false, word);
+      error.textContent = "";
+      saved.textContent = "";
+      update();
+      return t("words.added", { count: added.length, file: fileName });
+    },
+    onError: (message) => {
+      error.textContent = message;
+    },
+  });
   const update = (): void => {
+    file.refresh();
     count.textContent = t("words.count", {
       count: kept().length,
       required: requiredWords(game.settings),
       max: MAX_WORDS,
     });
   };
-  const addLine = (id: string, text: string, used: boolean): void => {
+  const addLine = (
+    id: string,
+    text: string,
+    used: boolean,
+    value = text,
+  ): void => {
     const n = lines.length + 1;
     const input = h("input", {
       id: `word-${id}`,
-      value: text,
+      value,
       maxlength: MAX_WORD_LENGTH,
       "aria-label": t("words.word", { n }),
       disabled: closed,
@@ -66,7 +100,7 @@ export function wordsScreen(root: HTMLElement, deps: WordsScreenDeps): void {
       const remove = h("button", { type: "button", disabled: closed }, "✕");
       remove.setAttribute(
         "aria-label",
-        t("words.remove", { word: text === "" ? String(n) : text }),
+        t("words.remove", { word: value === "" ? String(n) : value }),
       );
       remove.addEventListener("click", () => {
         line.removed = true;
@@ -80,8 +114,7 @@ export function wordsScreen(root: HTMLElement, deps: WordsScreenDeps): void {
   };
   game.words.forEach((word) => addLine(word.id, word.text, word.used));
   add.addEventListener("click", () => {
-    fresh += 1;
-    addLine(`new-${Date.now().toString(36)}-${fresh}`, "", false);
+    addLine(newId(), "", false);
     update();
     lines.at(-1)?.input.focus();
   });
@@ -91,6 +124,7 @@ export function wordsScreen(root: HTMLElement, deps: WordsScreenDeps): void {
     { id: "words-form", novalidate: true },
     list,
     add,
+    file.element,
     count,
     error,
     saved,

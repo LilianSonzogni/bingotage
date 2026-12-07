@@ -29,6 +29,8 @@ words they hear. The creator follows everything live and announces the winner.
   diagonal) for the creator alone; the creator may play too without losing the follow-up.
 - **Words editable during the game**: a changed word changes on every grid, the marked cells
   stay marked.
+- **Word lists as files**: a text file, one word per line, imported into a new game or added
+  to the words of a game, and exported from either, to reuse a list from one game to the next.
 - **End of a game**: by the creator, or after 24 hours without any action of play; a closed
   game stays viewable with its results until its creator deletes it. The creator may also
   delete their account, and all their games with it.

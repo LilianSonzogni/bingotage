@@ -121,6 +121,17 @@ export const fr = {
   "words.saved": "Mots enregistrés.",
   "words.count": "{count} mots ; {required} au moins, {max} au plus.",
   "words.closed": "La partie est close : ses mots ne changent plus.",
+  "words.added":
+    "{count} mots ajoutés depuis « {file} », sans ceux déjà dans la liste. Enregistrez pour les garder.",
+
+  "wordFile.import": "Importer une liste",
+  "wordFile.export": "Exporter la liste",
+  "wordFile.hint": "Un fichier texte, un mot par ligne.",
+  "wordFile.imported": "{count} mots repris de « {file} ».",
+  "wordFile.tooBig": "Ce fichier est trop lourd : {max} Ko au plus.",
+  "wordFile.notText": "Ce fichier n'est pas un texte lisible (UTF-8).",
+  "wordFile.empty": "Ce fichier n'a aucun mot.",
+  "wordFile.tooMany": "Ce fichier a {count} mots : {max} au plus.",
 
   "join.title": "Rejoindre la partie",
   "join.pseudo": "Votre pseudo",

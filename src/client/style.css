@@ -515,8 +515,10 @@ dialog form {
   float: right;
 }
 
-/* Copy the link, share it, show its QR code: side by side, apart, on two lines if need be. */
-#share .buttons {
+/* Copy the link, share it, show its QR code; import a list of words, export it: side by side,
+   apart, on two lines if need be. */
+#share .buttons,
+.word-file .buttons {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
@@ -673,6 +675,21 @@ dialog form {
 
 #words-form > button {
   align-self: flex-start;
+}
+
+/* The file of the words: its buttons, then what a file holds, then what was taken from it. */
+.word-file {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.word-file small {
+  color: var(--muted);
+}
+
+.word-file p:empty {
+  display: none;
 }
 
 #words-list {

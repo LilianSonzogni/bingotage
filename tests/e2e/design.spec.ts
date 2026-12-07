@@ -51,13 +51,16 @@ test("the page of a game is in columns on a computer, in one on a phone", async 
     expect(panel.width).toBeLessThanOrEqual(400.5);
     expect(main.width).toBeGreaterThan(panel.width);
     expect(Math.abs(panel.y - main.y)).toBeLessThan(5);
-    // The words fill the width before the height.
+    // The words fill the width before the height. Measured again until it holds: the list is
+    // drawn again when the live connection opens, and a word measured then is no longer there.
     const words = page.locator("#words-list li");
-    const first = await words.nth(0).boundingBox();
-    const second = await words.nth(1).boundingBox();
-    if (first === null || second === null) throw new Error("no words");
-    expect(Math.abs(second.y - first.y)).toBeLessThan(2);
-    expect(second.x).toBeGreaterThan(first.x + first.width - 1);
+    await expect(async () => {
+      const first = await words.nth(0).boundingBox();
+      const second = await words.nth(1).boundingBox();
+      if (first === null || second === null) throw new Error("no words");
+      expect(Math.abs(second.y - first.y)).toBeLessThan(2);
+      expect(second.x).toBeGreaterThan(first.x + first.width - 1);
+    }).toPass();
   } else {
     expect(panel.y).toBeGreaterThanOrEqual(main.y + main.height - 1);
   }
@@ -138,13 +141,17 @@ test("the numbers of the grids are on top, centred, in rows", async ({
   await zoe.goto(url);
   const numbers = zoe.locator(".grid-numbers ol button");
   await expect(numbers).toHaveText(["1", "2"]);
-  const first = await numbers.nth(0).boundingBox();
-  const second = await numbers.nth(1).boundingBox();
-  if (first === null || second === null) throw new Error("no numbers");
-  expect(Math.abs(first.y - second.y)).toBeLessThan(1);
-  const middle = (first.x + second.x + second.width) / 2;
-  expect(Math.abs(middle - (zoe.viewportSize()?.width ?? 0) / 2)).toBeLessThan(
-    20,
-  );
+  // Measured again until it holds: the page is drawn again when the live connection opens,
+  // and a number measured then is no longer there.
+  await expect(async () => {
+    const first = await numbers.nth(0).boundingBox();
+    const second = await numbers.nth(1).boundingBox();
+    if (first === null || second === null) throw new Error("no numbers");
+    expect(Math.abs(first.y - second.y)).toBeLessThan(1);
+    const middle = (first.x + second.x + second.width) / 2;
+    expect(
+      Math.abs(middle - (zoe.viewportSize()?.width ?? 0) / 2),
+    ).toBeLessThan(20);
+  }).toPass();
   await zoe.context().close();
 });
